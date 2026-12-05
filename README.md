@@ -40,6 +40,16 @@ tar xzf TrafficSim-Linux-x64.tar.gz
 
 The window shows the intersection and an overlay with the current phase and queue lengths. Closing the window stops the server.
 
+**Keys in the simulator window** (Windows and Linux):
+
+| Key | Action |
+|---|---|
+| `C` | Switch the on-screen camera: overview → `Cam_N` → `Cam_S` → `Cam_E` → `Cam_W` → overview |
+| `V` | Change the view of the camera on screen: approach → junction → overview (see [Camera views](#camera-views)) |
+| `F1` | Show / hide the info overlay |
+
+Changing a view with `V` changes the real camera, so API clients (e.g. a YOLO server) receive the new view too.
+
 ## 3. Connect from Python
 
 The Python client lives in the `python/` folder of this repo. Python 3.9+ is required.

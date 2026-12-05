@@ -39,6 +39,10 @@ namespace TrafficSim.CameraSystem
         [Range(1, 100)] public int jpegQuality = 85;
         [Tooltip("MSAA của RenderTexture (1, 2, 4, 8)")] public int antiAliasing = 4;
 
+        [Header("Góc nhìn")]
+        [Tooltip("Độ cao ở góc overview (m), nhìn thẳng xuống tâm ngã tư")] public float overviewHeight = 45f;
+        [Tooltip("FOV dọc ở góc overview (độ)")] public float overviewFov = 70f;
+
         [Header("Stream (realtime)")]
         [Tooltip("Cho phép tự render liên tục khi có client xem. SimServer tắt ở chế độ sync")]
         public bool streamingAllowed = true;
@@ -78,6 +82,26 @@ namespace TrafficSim.CameraSystem
             HomePosition = transform.position;
             HomeRotation = transform.rotation;
             HomeFov = Cam.fieldOfView;
+        }
+
+        public static readonly string[] ViewNames = { "approach", "junction", "overview" };
+
+        /// <summary>
+        /// Tư thế của góc nhìn có tên: approach = góc gốc nhìn dọc nhánh về phía xe tới; junction = cùng chỗ,
+        /// quay 180° nhìn vào lòng ngã tư; overview = trên tâm ngã tư cao overviewHeight m nhìn thẳng xuống.
+        /// Trả về false nếu tên sai.
+        /// </summary>
+        public bool ViewPose(string view, out Vector3 pos, out float yaw, out float pitch, out float fov)
+        {
+            var home = HomeRotation.eulerAngles;
+            pos = HomePosition; yaw = home.y; pitch = home.x; fov = HomeFov;
+            switch (view)
+            {
+                case "approach": return true;
+                case "junction": yaw += 180f; return true;
+                case "overview": pos = new Vector3(0f, overviewHeight, 0f); pitch = 90f; fov = overviewFov; return true;
+                default: return false;
+            }
         }
 
         /// <summary>Đặt tư thế camera. Frame stream đã chụp trước đó bị bỏ để client không nhận ảnh góc cũ.</summary>

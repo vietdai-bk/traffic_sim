@@ -62,8 +62,6 @@ namespace TrafficSim.Server
         public List<CameraCapture> cameras = new List<CameraCapture>();
         public TimeOfDay timeOfDay;
         public Weather weather;
-        [Tooltip("Độ cao camera ở góc overview (m), nhìn thẳng xuống tâm ngã tư")] public float overviewHeight = 45f;
-        [Tooltip("FOV dọc ở góc overview (độ)")] public float overviewFov = 70f;
         public WorldLighting lighting;
 
         public bool logCommands = false;
@@ -409,8 +407,7 @@ namespace TrafficSim.Server
 
         /// <summary>
         /// {"camera", "view": approach|junction|overview, "position": [x,y,z], "yaw", "pitch", "fov"} (độ).
-        /// approach = góc gốc nhìn dọc nhánh về phía xe tới; junction = cùng chỗ, quay 180° nhìn vào lòng ngã tư;
-        /// overview = trên tâm ngã tư cao overviewHeight m nhìn thẳng xuống, thấy cả 4 nhánh.
+        /// Các góc: xem CameraCapture.ViewPose.
         /// position/yaw/pitch/fov (nếu có) ghi đè lên góc đã chọn. Thiếu view thì lấy góc gốc của camera.
         /// </summary>
         JObject CmdSetCamera(JObject req)
@@ -418,16 +415,8 @@ namespace TrafficSim.Server
             var cam = FindCamera((string)req["camera"]);
             if (!cam) return Error($"unknown camera '{(string)req["camera"]}'");
             string view = ((string)req["view"] ?? "approach").Trim().ToLowerInvariant();
-            var home = cam.HomeRotation.eulerAngles;
-            float yaw = home.y, pitch = home.x, fov = cam.HomeFov;
-            var pos = cam.HomePosition;
-            switch (view)
-            {
-                case "approach": break;
-                case "junction": yaw += 180f; break;
-                case "overview": pos = new Vector3(0f, overviewHeight, 0f); pitch = 90f; fov = overviewFov; break;
-                default: return Error($"invalid view '{view}' (approach, junction, overview)");
-            }
+            if (!cam.ViewPose(view, out var pos, out float yaw, out float pitch, out float fov))
+                return Error($"invalid view '{view}' ({string.Join(", ", CameraCapture.ViewNames)})");
             try
             {
                 if (req["position"] is JArray a && a.Count == 3) pos = new Vector3((float)a[0], (float)a[1], (float)a[2]);
