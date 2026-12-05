@@ -1,0 +1,28 @@
+# Unity
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Builds/
+/MemoryCaptures/
+*.csproj
+*.sln
+*.slnx
+*.pidb
+*.userprefs
+.vscode/
+.idea/
+
+# Output dữ liệu (tái tạo được bằng script)
+/Captures/
+/Dataset/
+
+# Python
+python/.venv/
+__pycache__/
+*.pyc
+
+# Khác
+*.blend1
+/Quadcopter 3D (standalone).html

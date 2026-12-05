@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d69ea5bd0be007553bde64c86a7a665a, type: 3}
+  m_Name: IntersectionConfig
+  m_EditorClassIdentifier: Assembly-CSharp::TrafficSim.Traffic.IntersectionConfig
+  lanesIn: 2
+  lanesOut: 2
+  laneWidth: 3.5
+  armLength: 80
+  cornerRadius: 8
+  markingWidth: 0.15
+  stopLineWidth: 0.4
+  dashLength: 3
+  dashGap: 6
+  markingHeight: 0.01
+  crosswalkWidth: 4
+  crosswalkStripe: 0.5
+  crosswalkOffset: 0.5
+  stopLineGap: 1.5
+  sidewalkWidth: 4
+  sidewalkHeight: 0.15
+  buildings: 1
+  trees: 1
+  treeSpacing: 12
+  sceneSeed: 1
+  poleHeight: 5.5
+  cameraHeight: 8
+  cameraPitch: 35
+  cameraFov: 65
+  cameraLateral: 0
+  cameraSetback: 4

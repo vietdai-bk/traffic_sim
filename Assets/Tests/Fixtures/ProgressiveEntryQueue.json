@@ -1,0 +1,285 @@
+[
+  {
+    "state": "{\"id\":27,\"s\":86.6489486694336,\"v\":0.0,\"accel\":0.0,\"speedFactor\":1.0341006517410278,\"reactionTime\":0.0,\"spawnTime\":16.000041961669922,\"waitTime\":25.599895477294922,\"passedStopLine\":true,\"stopLineTime\":50.74951171875,\"committed\":false,\"yielding\":true,\"leftCommitted\":true,\"yieldTime\":89.90088653564453,\"lightAtStopLine\":2,\"ranRed\":false,\"lateral\":0.9094797372817993,\"lateralVel\":0.0,\"lateralTarget\":0.9094797372817993,\"nextWanderTime\":21.013460159301758,\"nextFilterTime\":0.0,\"lateralRatio\":0.0,\"freeSpace\":0.0,\"leaderGap\":Infinity,\"leaderId\":0,\"stuckTime\":85.8006362915039,\"reversing\":false}",
+    "type": "{\"name\":\"Motorbike\",\"kind\":2,\"weight\":0.8500000238418579,\"length\":1.9022088050842285,\"width\":0.800000011920929,\"height\":1.6702936887741089,\"desiredSpeed\":11.5,\"maxAccel\":2.5,\"comfortDecel\":3.5,\"minGap\":0.699999988079071,\"timeHeadway\":0.699999988079071,\"speedFactorMin\":0.699999988079071,\"speedFactorMax\":1.25,\"lateralRoaming\":true,\"paintMaterialKeywords\":[\"paint\",\"primary\"]}",
+    "Length": 1.90220881,
+    "Width": 0.8,
+    "junctionCommitted": false,
+    "junctionDecisionMade": true,
+    "laneChangeEndS": -1.0,
+    "route": {
+      "from": 1,
+      "to": 3,
+      "turn": 0,
+      "inLane": 0,
+      "outLane": 0,
+      "stopS": 74.0,
+      "junctionStartS": 80.0,
+      "junctionEndS": 106.291183,
+      "turnSpeedLimit": 7.0,
+      "points": [
+        [
+          1.75,
+          0.0,
+          -95.0
+        ],
+        [
+          1.75,
+          0.0,
+          -21.0
+        ],
+        [
+          1.75,
+          0.0,
+          -15.0
+        ],
+        [
+          1.69420135,
+          0.0,
+          -13.63142
+        ],
+        [
+          1.52973723,
+          0.0,
+          -12.2923613
+        ],
+        [
+          1.26100492,
+          0.0,
+          -10.9872246
+        ],
+        [
+          0.892400146,
+          0.0,
+          -9.7204
+        ],
+        [
+          0.428320348,
+          0.0,
+          -8.496289
+        ],
+        [
+          -0.126837552,
+          0.0,
+          -7.319288
+        ],
+        [
+          -0.7686766,
+          0.0,
+          -6.193792
+        ],
+        [
+          -1.4928,
+          0.0,
+          -5.12420034
+        ],
+        [
+          -2.29481053,
+          0.0,
+          -4.114908
+        ],
+        [
+          -3.1703124,
+          0.0,
+          -3.1703124
+        ],
+        [
+          -4.114908,
+          0.0,
+          -2.2948103
+        ],
+        [
+          -5.12420034,
+          0.0,
+          -1.49279952
+        ],
+        [
+          -6.193792,
+          0.0,
+          -0.768676758
+        ],
+        [
+          -7.3192873,
+          0.0,
+          -0.126837432
+        ],
+        [
+          -8.496289,
+          0.0,
+          0.4283204
+        ],
+        [
+          -9.7204,
+          0.0,
+          0.8924001
+        ],
+        [
+          -10.9872246,
+          0.0,
+          1.26100492
+        ],
+        [
+          -12.2923613,
+          0.0,
+          1.52973723
+        ],
+        [
+          -13.63142,
+          0.0,
+          1.69420147
+        ],
+        [
+          -15.0,
+          0.0,
+          1.75
+        ],
+        [
+          -95.0,
+          0.0,
+          1.75
+        ]
+      ]
+    }
+  },
+  {
+    "state": "{\"id\":28,\"s\":84.05533599853516,\"v\":0.0,\"accel\":0.0,\"speedFactor\":0.9552602171897888,\"reactionTime\":0.0,\"spawnTime\":16.300037384033203,\"waitTime\":25.249900817871094,\"passedStopLine\":true,\"stopLineTime\":52.449485778808594,\"committed\":false,\"yielding\":false,\"leftCommitted\":false,\"yieldTime\":0.0,\"lightAtStopLine\":2,\"ranRed\":false,\"lateral\":-0.12367010861635208,\"lateralVel\":0.0,\"lateralTarget\":-0.12367010861635208,\"nextWanderTime\":23.397417068481445,\"nextFilterTime\":0.0,\"lateralRatio\":0.0,\"freeSpace\":0.08153730630874634,\"leaderGap\":0.7815372943878174,\"leaderId\":27,\"stuckTime\":83.70050811767578,\"reversing\":false}",
+    "type": "{\"name\":\"Motorbike\",\"kind\":2,\"weight\":0.8500000238418579,\"length\":1.9022088050842285,\"width\":0.800000011920929,\"height\":1.6702936887741089,\"desiredSpeed\":11.5,\"maxAccel\":2.5,\"comfortDecel\":3.5,\"minGap\":0.699999988079071,\"timeHeadway\":0.699999988079071,\"speedFactorMin\":0.699999988079071,\"speedFactorMax\":1.25,\"lateralRoaming\":true,\"paintMaterialKeywords\":[\"paint\",\"primary\"]}",
+    "Length": 1.90221429,
+    "Width": 0.8,
+    "junctionCommitted": true,
+    "junctionDecisionMade": true,
+    "laneChangeEndS": -1.0,
+    "route": {
+      "from": 1,
+      "to": 0,
+      "turn": 1,
+      "inLane": 0,
+      "outLane": 0,
+      "stopS": 74.0,
+      "junctionStartS": 80.0,
+      "junctionEndS": 110.0,
+      "turnSpeedLimit": 14.0,
+      "points": [
+        [
+          1.75,
+          0.0,
+          -95.0
+        ],
+        [
+          1.75,
+          0.0,
+          -21.0
+        ],
+        [
+          1.75,
+          0.0,
+          -15.0
+        ],
+        [
+          1.75,
+          0.0,
+          15.0
+        ],
+        [
+          1.75,
+          0.0,
+          95.0
+        ]
+      ]
+    }
+  },
+  {
+    "state": "{\"id\":33,\"s\":81.36878204345703,\"v\":0.0,\"accel\":0.0,\"speedFactor\":0.8440858125686646,\"reactionTime\":0.0,\"spawnTime\":20.84996795654297,\"waitTime\":21.099964141845703,\"passedStopLine\":true,\"stopLineTime\":53.849464416503906,\"committed\":false,\"yielding\":false,\"leftCommitted\":false,\"yieldTime\":0.0,\"lightAtStopLine\":2,\"ranRed\":false,\"lateral\":-0.4707941710948944,\"lateralVel\":0.0,\"lateralTarget\":-0.4707941710948944,\"nextWanderTime\":27.58470916748047,\"nextFilterTime\":0.0,\"lateralRatio\":0.0,\"freeSpace\":0.08434242010116577,\"leaderGap\":0.7843424081802368,\"leaderId\":28,\"stuckTime\":82.70044708251953,\"reversing\":false}",
+    "type": "{\"name\":\"Motorbike\",\"kind\":2,\"weight\":0.8500000238418579,\"length\":1.9022088050842285,\"width\":0.800000011920929,\"height\":1.6702936887741089,\"desiredSpeed\":11.5,\"maxAccel\":2.5,\"comfortDecel\":3.5,\"minGap\":0.699999988079071,\"timeHeadway\":0.699999988079071,\"speedFactorMin\":0.699999988079071,\"speedFactorMax\":1.25,\"lateralRoaming\":true,\"paintMaterialKeywords\":[\"paint\",\"primary\"]}",
+    "Length": 1.90220881,
+    "Width": 0.8,
+    "junctionCommitted": true,
+    "junctionDecisionMade": true,
+    "laneChangeEndS": -1.0,
+    "route": {
+      "from": 1,
+      "to": 0,
+      "turn": 1,
+      "inLane": 0,
+      "outLane": 0,
+      "stopS": 74.0,
+      "junctionStartS": 80.0,
+      "junctionEndS": 110.0,
+      "turnSpeedLimit": 14.0,
+      "points": [
+        [
+          1.75,
+          0.0,
+          -95.0
+        ],
+        [
+          1.75,
+          0.0,
+          -21.0
+        ],
+        [
+          1.75,
+          0.0,
+          -15.0
+        ],
+        [
+          1.75,
+          0.0,
+          15.0
+        ],
+        [
+          1.75,
+          0.0,
+          95.0
+        ]
+      ]
+    }
+  },
+  {
+    "state": "{\"id\":50,\"s\":78.6884536743164,\"v\":0.0,\"accel\":0.0,\"speedFactor\":0.804466187953949,\"reactionTime\":0.0,\"spawnTime\":34.09976577758789,\"waitTime\":8.40001392364502,\"passedStopLine\":true,\"stopLineTime\":55.299442291259766,\"committed\":false,\"yielding\":false,\"leftCommitted\":false,\"yieldTime\":0.0,\"lightAtStopLine\":2,\"ranRed\":false,\"lateral\":-0.13785742223262787,\"lateralVel\":0.0,\"lateralTarget\":-0.13785742223262787,\"nextWanderTime\":40.09268569946289,\"nextFilterTime\":0.0,\"lateralRatio\":0.0,\"freeSpace\":0.07811957597732544,\"leaderGap\":0.7781195640563965,\"leaderId\":33,\"stuckTime\":81.7503890991211,\"reversing\":false}",
+    "type": "{\"name\":\"Motorbike\",\"kind\":2,\"weight\":0.8500000238418579,\"length\":1.9022088050842285,\"width\":0.800000011920929,\"height\":1.6702936887741089,\"desiredSpeed\":11.5,\"maxAccel\":2.5,\"comfortDecel\":3.5,\"minGap\":0.699999988079071,\"timeHeadway\":0.699999988079071,\"speedFactorMin\":0.699999988079071,\"speedFactorMax\":1.25,\"lateralRoaming\":true,\"paintMaterialKeywords\":[\"paint\",\"primary\"]}",
+    "Length": 1.90220881,
+    "Width": 0.8682903,
+    "junctionCommitted": true,
+    "junctionDecisionMade": true,
+    "laneChangeEndS": -1.0,
+    "route": {
+      "from": 1,
+      "to": 0,
+      "turn": 1,
+      "inLane": 0,
+      "outLane": 0,
+      "stopS": 74.0,
+      "junctionStartS": 80.0,
+      "junctionEndS": 110.0,
+      "turnSpeedLimit": 14.0,
+      "points": [
+        [
+          1.75,
+          0.0,
+          -95.0
+        ],
+        [
+          1.75,
+          0.0,
+          -21.0
+        ],
+        [
+          1.75,
+          0.0,
+          -15.0
+        ],
+        [
+          1.75,
+          0.0,
+          15.0
+        ],
+        [
+          1.75,
+          0.0,
+          95.0
+        ]
+      ]
+    }
+  }
+]
