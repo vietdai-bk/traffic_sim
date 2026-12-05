@@ -90,7 +90,8 @@ namespace TrafficSim.EditorTools
             Debug.Log($"[LinuxBuilder] Building {output} (development={development})...");
             var report = BuildPipeline.BuildPlayer(opts);
             var s = report.summary;
-            if (s.result == BuildResult.Succeeded)
+            // Unity có thể báo Succeeded mà không ghi file (vd. module platform vừa cài, Editor chưa restart)
+            if (s.result == BuildResult.Succeeded && File.Exists(output))
             {
                 Debug.Log($"[LinuxBuilder] Build OK: {Path.GetFullPath(output)} — {s.totalSize / (1024 * 1024)} MB, {(DateTime.Now - t0).TotalSeconds:F0}s");
                 return true;
