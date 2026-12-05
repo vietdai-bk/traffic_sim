@@ -152,7 +152,18 @@ class TrafficSimClient:
         return self.request("get_state")
 
     def get_cameras(self) -> list:
+        """[{name, width, height, view, position, yaw, pitch, fov}]"""
         return self.request("get_cameras")["cameras"]
+
+    def set_camera(self, camera: str, view: Optional[str] = None,
+                   position: Optional[Sequence[float]] = None, yaw: Optional[float] = None,
+                   pitch: Optional[float] = None, fov: Optional[float] = None) -> Dict[str, Any]:
+        """Đổi góc nhìn camera. view: "approach" (gốc, nhìn dọc nhánh), "junction" (quay vào lòng ngã tư),
+        "overview" (trên cao nhìn xuống cả 4 nhánh). position [x,y,z] (m), yaw/pitch/fov (độ) ghi đè lên view.
+        Trả về thông tin camera như get_cameras."""
+        pos = [float(v) for v in position] if position is not None else None
+        return self.request("set_camera", camera=camera, view=view, position=pos, yaw=yaw,
+                            pitch=pitch, fov=fov)["camera"]
 
     def get_frame_jpeg(self, camera: Optional[str] = None, quality: Optional[int] = None,
                        state: bool = False) -> Tuple[Dict[str, Any], bytes]:

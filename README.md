@@ -60,7 +60,7 @@ python examples/test_api.py                 # quick check of every command
 python examples/view_stream.py --camera all # view all 4 cameras (2x2 grid)
 ```
 
-Keys in `view_stream.py`: `q`/`Esc` quit, `1`–`4` pick a camera, `0` 2x2 grid, `n` North–South green, `e` East–West green, `a` back to automatic cycling, `s` save a frame.
+Keys in `view_stream.py`: `q`/`Esc` quit, `1`–`4` pick a camera, `0` 2x2 grid, `n` North–South green, `e` East–West green, `a` back to automatic cycling, `v` change the camera view (approach → junction → overview), `[`/`]` time of day, `w` cycle weather, `s` save a frame.
 
 ### Using it in code
 ```python
@@ -75,6 +75,9 @@ with TrafficSimClient(host="127.0.0.1", port=9000) as sim:
     imgs = sim.get_frames()         # {"Cam_N": img, "Cam_S": ..., ...}
     state = sim.get_state()
     print(state["phase"], state["queue"]["N"])
+
+    sim.set_camera("N", view="overview")  # bird's-eye view of all 4 approaches
+    sim.set_camera("N")                    # back to the original view
 
     sim.set_phase("EW_GREEN")       # switches to external control; yellow + all-red are inserted automatically
     sim.set_mode("auto")            # back to the fixed-time cycle
@@ -139,13 +142,26 @@ The server speaks a simple TCP protocol, so any language can use it; the Python 
 | `set_spawn_rate` | `spawn_rate` `{N,S,E,W}` | ok |
 | `step` | `dt` (seconds; sync mode only) | state |
 | `get_state` | – | state |
-| `get_cameras` | – | `cameras`: `[{name, width, height}]` |
+| `get_cameras` | – | `cameras`: `[{name, width, height, view, position, yaw, pitch, fov}]` |
+| `set_camera` | `camera`, `view`: `"approach"`, `"junction"` or `"overview"`; optional `position` `[x,y,z]` (m), `yaw`, `pitch`, `fov` (degrees) | `camera` (same fields as `get_cameras`) |
 | `set_time_of_day` | `hour` (0–24), `speed` (simulated hours per simulated second) | `time_of_day` |
 | `set_weather` | `preset`, `rain`, `fog`, `clouds`, `wetness` (0–1; `wetness` < 0 or null follows rain) | `weather` |
 | `get_frame` | `camera` (name, or short form like `"N"`), `quality`, `state` (bool) | header + 1 JPEG |
 | `get_frames` | `cameras` (list; empty = all), `quality`, `state` (bool), `boxes` (bool, sync mode only) | header `{"frames": [...]}` + N JPEGs |
 
 Cameras are `Cam_N`, `Cam_S`, `Cam_E`, `Cam_W`. Weather presets: `clear`, `cloudy`, `light_rain`, `rain`, `storm`, `fog`.
+
+### Camera views
+Each camera can be pointed independently with `set_camera`:
+
+| `view` | Pose |
+|---|---|
+| `approach` (default) | Original pose on the signal pole arm, 8 m high, looking along its approach at incoming traffic and the queue |
+| `junction` | Same spot, turned 180° to look into the intersection and across to the opposite approach |
+| `overview` | 45 m above the center, looking straight down: all four approaches in one image |
+
+`position`, `yaw`, `pitch` and `fov` override the chosen view, e.g. a tilted bird's-eye view:
+`sim.set_camera("N", view="overview", position=[0, 60, -20], pitch=60, fov=50)`. Coordinates: origin at the intersection center, +Z north, +X east, meters; `yaw` 0 = facing north, `pitch` 90 = straight down. Calling `set_camera` with only `camera` restores the original view. Views persist across `reset`.
 
 ### Signal phases
 `NS_GREEN → NS_YELLOW → ALL_RED → EW_GREEN → EW_YELLOW → ALL_RED → ...`

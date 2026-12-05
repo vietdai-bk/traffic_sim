@@ -78,6 +78,30 @@ def main():
         print(f"{c['name']}: {img.shape} {h['size'] // 1024} KB sim_time={h['sim_time']:.2f} -> {fn}")
     print(f"4 frame trong {time.time() - t0:.2f}s")
 
+    # đổi góc nhìn: mỗi view cho ảnh khác nhau, approach trả lại đúng tư thế gốc
+    home = sim.get_cameras()[0]
+    name = home["name"]
+    shots = {}
+    for v in ("junction", "overview", "approach"):
+        info = sim.set_camera(name, view=v)
+        assert info["view"] == v, info
+        shots[v] = sim.get_frame(name)
+        cv2.imwrite(os.path.join(args.out, f"{name}_{v}.jpg"), shots[v])
+        print(f"set_camera {v}: pos={info['position']} yaw={info['yaw']} pitch={info['pitch']} fov={info['fov']}")
+    back = sim.get_cameras()[0]
+    assert back["position"] == home["position"] and back["pitch"] == home["pitch"], (home, back)
+    diff = float(abs(shots["junction"].astype(int) - shots["overview"]).mean())
+    assert diff > 10, f"junction và overview gần như giống nhau ({diff:.1f})"
+    info = sim.set_camera(name, view="overview", position=[0, 60, -20], pitch=60, fov=50)
+    assert info["position"] == [0, 60, -20] and info["pitch"] == 60 and info["fov"] == 50, info
+    sim.set_camera(name)  # về góc gốc
+    for bad in ({"view": "sideways"}, {"position": [1, 2]}):
+        try:
+            sim.set_camera(name, **bad)
+            print("set_camera sai KHÔNG báo lỗi (sai):", bad)
+        except TrafficSimError as e:
+            print("set_camera sai báo lỗi đúng:", e)
+
     n, t0 = 30, time.time()
     for _ in range(n):
         sim.get_frame("Cam_N")

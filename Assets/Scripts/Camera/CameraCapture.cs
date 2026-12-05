@@ -54,8 +54,15 @@ namespace TrafficSim.CameraSystem
         public RenderTexture Target => rt;
         public bool Streaming => streamingAllowed && Time.unscaledTime - lastDemand < streamIdleTimeout;
 
+        /// <summary>Tư thế lúc khởi động (góc "approach"), để set_camera đổi góc rồi quay lại được.</summary>
+        public Vector3 HomePosition { get; private set; }
+        public Quaternion HomeRotation { get; private set; }
+        public float HomeFov { get; private set; }
+        /// <summary>Tên góc nhìn hiện tại (approach, junction, overview).</summary>
+        public string View = "approach";
+
         RenderTexture rt;
-        long frameCounter;
+        long frameCounter, staleUpTo;
         int inFlight;
         float lastDemand = -1e9f, lastShot = -1e9f;
         readonly object sync = new object();
@@ -68,6 +75,18 @@ namespace TrafficSim.CameraSystem
         {
             Cam = GetComponent<Camera>();
             Cam.enabled = false;
+            HomePosition = transform.position;
+            HomeRotation = transform.rotation;
+            HomeFov = Cam.fieldOfView;
+        }
+
+        /// <summary>Đặt tư thế camera. Frame stream đã chụp trước đó bị bỏ để client không nhận ảnh góc cũ.</summary>
+        public void SetPose(Vector3 position, Quaternion rotation, float fov, string view)
+        {
+            transform.SetPositionAndRotation(position, rotation);
+            Cam.fieldOfView = Mathf.Clamp(fov, 1f, 179f);
+            View = view;
+            lock (sync) { staleUpTo = frameCounter; if (latest != null && latest.frameId <= staleUpTo) latest = null; }
         }
 
         void OnDestroy()
@@ -170,6 +189,7 @@ namespace TrafficSim.CameraSystem
             lock (sync)
             {
                 if (wasIdle && latest != null) afterId = Math.Max(afterId, latest.frameId);
+                afterId = Math.Max(afterId, staleUpTo);
                 if (latest != null && latest.frameId > afterId) ready = latest;
                 else waiters.Add((afterId, cb));
             }
@@ -197,6 +217,7 @@ namespace TrafficSim.CameraSystem
             CapturedFrame result;
             lock (sync)
             {
+                if (frame != null && frame.frameId <= staleUpTo) return; // chụp trước khi đổi góc: bỏ, waiter chờ frame sau
                 if (frame != null && (latest == null || frame.frameId > latest.frameId)) latest = frame;
                 result = latest;
                 for (int i = waiters.Count - 1; i >= 0; i--)

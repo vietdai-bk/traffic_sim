@@ -62,6 +62,8 @@ namespace TrafficSim.Server
         public List<CameraCapture> cameras = new List<CameraCapture>();
         public TimeOfDay timeOfDay;
         public Weather weather;
+        [Tooltip("Độ cao camera ở góc overview (m), nhìn thẳng xuống tâm ngã tư")] public float overviewHeight = 45f;
+        [Tooltip("FOV dọc ở góc overview (độ)")] public float overviewFov = 70f;
         public WorldLighting lighting;
 
         public bool logCommands = false;
@@ -248,6 +250,7 @@ namespace TrafficSim.Server
                     case "step": c.SendJson(CmdStep(req)); break;
                     case "get_state": c.SendJson(State()); break;
                     case "get_cameras": c.SendJson(CmdGetCameras()); break;
+                    case "set_camera": c.SendJson(CmdSetCamera(req)); break;
                     case "set_time_of_day": c.SendJson(CmdSetTimeOfDay(req)); break;
                     case "set_weather": c.SendJson(CmdSetWeather(req)); break;
                     case "get_frame": CmdGetFrames(c, req, false); break;
@@ -386,10 +389,60 @@ namespace TrafficSim.Server
         JObject CmdGetCameras()
         {
             var arr = new JArray();
-            foreach (var cam in cameras)
-                arr.Add(new JObject { ["name"] = cam.Name, ["width"] = cam.width, ["height"] = cam.height });
+            foreach (var cam in cameras) arr.Add(CameraInfo(cam));
             var r = Ok();
             r["cameras"] = arr;
+            return r;
+        }
+
+        static JObject CameraInfo(CameraCapture cam)
+        {
+            var p = cam.transform.position;
+            var e = cam.transform.eulerAngles;
+            return new JObject
+            {
+                ["name"] = cam.Name, ["width"] = cam.width, ["height"] = cam.height, ["view"] = cam.View,
+                ["position"] = new JArray(Round(p.x, 2), Round(p.y, 2), Round(p.z, 2)),
+                ["yaw"] = Round(e.y, 2), ["pitch"] = Round(e.x > 180f ? e.x - 360f : e.x, 2), ["fov"] = Round(cam.Cam.fieldOfView, 2),
+            };
+        }
+
+        /// <summary>
+        /// {"camera", "view": approach|junction|overview, "position": [x,y,z], "yaw", "pitch", "fov"} (độ).
+        /// approach = góc gốc nhìn dọc nhánh về phía xe tới; junction = cùng chỗ, quay 180° nhìn vào lòng ngã tư;
+        /// overview = trên tâm ngã tư cao overviewHeight m nhìn thẳng xuống, thấy cả 4 nhánh.
+        /// position/yaw/pitch/fov (nếu có) ghi đè lên góc đã chọn. Thiếu view thì lấy góc gốc của camera.
+        /// </summary>
+        JObject CmdSetCamera(JObject req)
+        {
+            var cam = FindCamera((string)req["camera"]);
+            if (!cam) return Error($"unknown camera '{(string)req["camera"]}'");
+            string view = ((string)req["view"] ?? "approach").Trim().ToLowerInvariant();
+            var home = cam.HomeRotation.eulerAngles;
+            float yaw = home.y, pitch = home.x, fov = cam.HomeFov;
+            var pos = cam.HomePosition;
+            switch (view)
+            {
+                case "approach": break;
+                case "junction": yaw += 180f; break;
+                case "overview": pos = new Vector3(0f, overviewHeight, 0f); pitch = 90f; fov = overviewFov; break;
+                default: return Error($"invalid view '{view}' (approach, junction, overview)");
+            }
+            try
+            {
+                if (req["position"] is JArray a && a.Count == 3) pos = new Vector3((float)a[0], (float)a[1], (float)a[2]);
+                else if (req["position"] != null && req["position"].Type != JTokenType.Null) return Error("position must be [x, y, z]");
+                float Get(string k, float cur) => req[k] != null && req[k].Type != JTokenType.Null ? (float)req[k] : cur;
+                yaw = Get("yaw", yaw); pitch = Get("pitch", pitch); fov = Get("fov", fov);
+            }
+            catch (Exception e) when (e is FormatException || e is ArgumentException || e is InvalidCastException)
+            {
+                return Error("position/yaw/pitch/fov must be numbers");
+            }
+            cam.SetPose(pos, Quaternion.Euler(Mathf.Clamp(pitch, -90f, 90f), yaw, 0f), fov, view);
+            if (weather) weather.RefreshFocus();
+            var r = Ok();
+            r["camera"] = CameraInfo(cam);
             return r;
         }
 

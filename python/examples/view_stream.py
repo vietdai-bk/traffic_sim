@@ -6,6 +6,7 @@
 
 Phím: q/Esc thoát | 1-4 chọn camera, 0 lưới 2x2 | n = NS_GREEN, e = EW_GREEN | a = auto | s = lưu ảnh
       [ / ] = lùi / tiến 1 giờ | w = đổi thời tiết (clear → cloudy → light_rain → rain → storm → fog)
+      v = đổi góc nhìn camera đang xem (approach → junction → overview; ở lưới 2x2 thì đổi cả 4)
 """
 import argparse
 import os
@@ -76,6 +77,8 @@ def main():
 
     presets = ["clear", "cloudy", "light_rain", "rain", "storm", "fog"]
     preset_i = 0
+    views = ["approach", "junction", "overview"]
+    view_i = {c: 0 for c in cams}
     t_last, fps, n = time.time(), 0.0, 0
     while True:
         wanted = cams if sel < 0 else [cams[sel]]
@@ -118,6 +121,10 @@ def main():
             elif k == ord("w"):
                 preset_i = (preset_i + 1) % len(presets)
                 print("weather:", presets[preset_i], sim.set_weather(preset=presets[preset_i]))
+            elif k == ord("v"):
+                for c in wanted:
+                    view_i[c] = (view_i[c] + 1) % len(views)
+                    print("view:", sim.set_camera(c, view=views[view_i[c]]))
             elif k == ord("s"):
                 fn = f"frame_{label}_{state['sim_time']:.2f}.jpg"
                 cv2.imwrite(fn, img)

@@ -143,14 +143,35 @@ namespace TrafficSim.World
             foreach (var f in focus)
             {
                 if (!f) continue;
-                var fwd = f.forward; fwd.y = 0f;
-                if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
-                fwd.Normalize();
-                var center = f.position + fwd * (focusNear + focusArea.y * 0.5f);
-                center.y = rainHeight * 0.5f;
-                systems.Add((Create("Rain_" + f.name, center, Quaternion.LookRotation(fwd, Vector3.up),
+                var (center, rot) = FocusPose(f);
+                systems.Add((Create("Rain_" + f.name, center, rot,
                     new Vector3(focusArea.x, rainHeight, focusArea.y), focusDrops), focusDrops));
             }
+        }
+
+        (Vector3, Quaternion) FocusPose(Transform f)
+        {
+            var fwd = f.forward; fwd.y = 0f;
+            float ahead = focusNear + focusArea.y * 0.5f;
+            if (fwd.sqrMagnitude < 1e-4f) { fwd = f.up; fwd.y = 0f; ahead = 0f; } // nhìn thẳng xuống: vùng dày ngay dưới camera
+            fwd.Normalize();
+            var center = f.position + fwd * ahead;
+            center.y = rainHeight * 0.5f;
+            return (center, Quaternion.LookRotation(fwd, Vector3.up));
+        }
+
+        /// <summary>Camera đổi góc nhìn: dời vùng mưa dày theo, rồi cho mưa rơi lại tới trạng thái ổn định.</summary>
+        public void RefreshFocus()
+        {
+            if (systems.Count == 0) return;
+            int i = 1; // systems[0] là vùng thưa, sau đó theo đúng thứ tự focus (bỏ qua phần tử null)
+            foreach (var f in focus)
+            {
+                if (!f) continue;
+                var (center, rot) = FocusPose(f);
+                systems[i++].ps.transform.SetPositionAndRotation(center, rot);
+            }
+            ResetParticles(seed);
         }
 
         ParticleSystem Create(string name, Vector3 pos, Quaternion rot, Vector3 box, int max)
