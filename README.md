@@ -1,28 +1,30 @@
 # TrafficSim
 
-Mô phỏng ngã tư 4 hướng có đèn tín hiệu, làm bằng Unity 6.3 LTS (URP). Xe sinh ra từ 4 hướng, đi thẳng hoặc rẽ, dừng đèn đỏ. Có 4 camera đặt trên cột đèn. Một chương trình Python bên ngoài điều khiển mô phỏng qua TCP (giống CARLA): đổi pha đèn, lưu lượng xe, giờ trong ngày, thời tiết, và lấy ảnh camera (ví dụ để chạy YOLO).
+A simulated 4-way signalized intersection built with Unity 6.3 LTS (URP). Vehicles spawn from all four approaches, go straight or turn, and stop at red lights. Four cameras sit on the signal poles. An external Python program controls the simulation over TCP (similar to CARLA): change signal phases, traffic volume, time of day and weather, and grab camera frames (for example to run YOLO).
 
 ---
 
-## 1. Tải bản build
+## 1. Download
 
-Vào [Releases](https://github.com/vietdai-bk/traffic_sim/releases/latest) và tải:
+Get the latest build from [Releases](https://github.com/vietdai-bk/traffic_sim/releases/latest):
 
-| Hệ điều hành | File |
+| OS | File |
 |---|---|
 | Windows 10/11 x64 | `TrafficSim-Windows-x64.zip` |
 | Linux x64 (Ubuntu 22.04) | `TrafficSim-Linux-x64.tar.gz` |
 
-Cần card đồ họa rời hoặc iGPU đời mới. Card yếu thì ảnh camera về chậm hơn.
+A dedicated GPU or a recent integrated GPU is recommended. Weaker GPUs deliver camera frames more slowly.
 
-## 2. Chạy mô phỏng
+## 2. Run the simulator
+
+Starting the app is all it takes: traffic starts moving, signals cycle automatically, and the API server listens on port 9000. Any client can connect and pull camera frames right away, no arguments needed.
 
 ### Windows
-1. Giải nén `TrafficSim-Windows-x64.zip`.
-2. Mở thư mục `Windows`, chạy `TrafficSim.exe`.
-3. Lần đầu chạy, nếu Windows Firewall hỏi thì bấm **Allow**. Server cần mở cổng 9000 để Python kết nối.
+1. Extract `TrafficSim-Windows-x64.zip`.
+2. Open the `Windows` folder and double-click `TrafficSim.exe`.
+3. On first launch, if Windows Firewall asks, click **Allow** (also tick *Private networks* if clients connect from another machine on your LAN).
 
-Muốn truyền tham số (xem [mục 4](#4-tham-số-dòng-lệnh)), mở PowerShell trong thư mục đó:
+To pass options (see [section 5](#5-command-line-options)), open PowerShell in that folder:
 ```powershell
 .\TrafficSim.exe -port 9000 -sync -seed 1
 ```
@@ -30,17 +32,17 @@ Muốn truyền tham số (xem [mục 4](#4-tham-số-dòng-lệnh)), mở Power
 ### Linux
 ```bash
 tar xzf TrafficSim-Linux-x64.tar.gz
-./run_sim.sh                 # mở cửa sổ, realtime, cổng 9000
-./run_sim.sh --headless      # không mở cửa sổ, camera vẫn render
-./run_sim.sh -sync -seed 1   # chế độ sync
+./run_sim.sh                 # windowed, realtime, port 9000
+./run_sim.sh --headless      # no window, cameras still render
+./run_sim.sh -sync -seed 1   # sync mode
 ```
-`run_sim.sh` bật GPU NVIDIA trên laptop có 2 GPU (PRIME). Máy chỉ có một GPU thì chạy thẳng `Builds/Linux/TrafficSim.x86_64` cũng được.
+`run_sim.sh` forces the NVIDIA GPU on hybrid-graphics laptops (PRIME offload). On a single-GPU machine you can also run `Builds/Linux/TrafficSim.x86_64` directly.
 
-Cửa sổ mô phỏng hiện ngã tư và một bảng thông tin (pha đèn, hàng chờ). Đóng cửa sổ là tắt server.
+The window shows the intersection and an overlay with the current phase and queue lengths. Closing the window stops the server.
 
-## 3. Kết nối bằng Python
+## 3. Connect from Python
 
-Python client nằm trong thư mục `python/` của repo này. Cần Python 3.9 trở lên.
+The Python client lives in the `python/` folder of this repo. Python 3.9+ is required.
 
 ```bash
 git clone https://github.com/vietdai-bk/traffic_sim.git
@@ -51,81 +53,93 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Mở mô phỏng trước (mục 2), rồi chạy:
+Start the simulator first (section 2), then:
 
 ```bash
-python examples/test_api.py                 # thử nhanh mọi lệnh
-python examples/view_stream.py --camera all # xem 4 camera (lưới 2x2)
+python examples/test_api.py                 # quick check of every command
+python examples/view_stream.py --camera all # view all 4 cameras (2x2 grid)
 ```
 
-Phím trong `view_stream.py`: `q`/`Esc` thoát, `1`–`4` chọn camera, `0` lưới 2x2, `n` cho Bắc–Nam xanh, `e` cho Đông–Tây xanh, `a` về chế độ tự động, `s` lưu ảnh.
+Keys in `view_stream.py`: `q`/`Esc` quit, `1`–`4` pick a camera, `0` 2x2 grid, `n` North–South green, `e` East–West green, `a` back to automatic cycling, `s` save a frame.
 
-### Dùng trong code
+### Using it in code
 ```python
 from trafficsim import TrafficSimClient
 
-with TrafficSimClient(port=9000) as sim:
+with TrafficSimClient(host="127.0.0.1", port=9000) as sim:
     sim.reset(seed=1, spawn_rate={"N": 0.3, "S": 0.3, "E": 0.2, "W": 0.2})
     sim.set_weather(preset="rain")
     sim.set_time_of_day(hour=18.5)
 
-    img = sim.get_frame("N")        # numpy BGR, dùng ngay với OpenCV
+    img = sim.get_frame("N")        # numpy BGR image, ready for OpenCV
     imgs = sim.get_frames()         # {"Cam_N": img, "Cam_S": ..., ...}
     state = sim.get_state()
     print(state["phase"], state["queue"]["N"])
 
-    sim.set_phase("EW_GREEN")       # tự chuyển sang điều khiển ngoài, có chèn vàng + đỏ
-    sim.set_mode("auto")            # trả lại chu kỳ cố định
+    sim.set_phase("EW_GREEN")       # switches to external control; yellow + all-red are inserted automatically
+    sim.set_mode("auto")            # back to the fixed-time cycle
 ```
 
-Ở chế độ sync (mở app với `-sync`), mô phỏng đứng yên cho tới khi gọi `sim.step(dt)`. Cùng seed và cùng chuỗi lệnh thì cho đúng cùng một kết quả và cùng ảnh.
+In sync mode (start the app with `-sync`) the simulation stays frozen until you call `sim.step(dt)`. The same seed and the same sequence of commands give exactly the same result and the same images.
 
-### Các script ví dụ khác
-| Script | Làm gì |
+### Other examples
+| Script | What it does |
 |---|---|
-| `examples/yolo_stream.py --model best.pt --show` | Chạy YOLO trên 4 camera (cần `pip install ultralytics`). File chạy độc lập, copy sang project khác được. |
-| `examples/export_yolo.py --count 2000` | Xuất dataset YOLO (ảnh + nhãn + `data.yaml` + `.zip`) để đưa lên Roboflow. App phải chạy `-sync`. `--preview 12` để vẽ hộp xem thử. |
+| `examples/yolo_stream.py --model best.pt --show` | Runs YOLO on the 4 cameras (needs `pip install ultralytics`). Self-contained, so you can copy it into another project. |
+| `examples/export_yolo.py --count 2000` | Exports a YOLO dataset (images + labels + `data.yaml` + `.zip`) for Roboflow. The app must run with `-sync`. Use `--preview 12` to draw boxes for a quick look. |
 
-## 4. Tham số dòng lệnh
+## 4. Running YOLO on a separate server
 
-| Tham số | Ý nghĩa | Mặc định |
+The simulator only serves frames; detection can run anywhere that can reach it.
+
+- **Remote connections work out of the box.** The server listens on all network interfaces, not only localhost. Point the client at the simulator machine's IP:
+  ```bash
+  python yolo_stream.py --host 192.168.1.10 --port 9000 --model best.pt
+  ```
+- **Firewall.** On Windows, allow `TrafficSim.exe` on the network type you use (Private for a LAN). On Linux with `ufw` enabled, open the port: `sudo ufw allow 9000/tcp`.
+- **Bandwidth.** A 720p JPEG is roughly 100–200 KB. Four cameras at ~25 rounds/s is about 10–20 MB/s. That is fine on a LAN; over the Internet, request fewer cameras (`get_frames(["Cam_N"])`), lower `quality`, or lower `-width/-height`.
+- **No authentication.** Anyone who can reach the port can control the simulation. Do not expose it to the public Internet; use a LAN, VPN or SSH tunnel (`ssh -L 9000:localhost:9000 user@sim-host`).
+
+## 5. Command-line options
+
+| Option | Meaning | Default |
 |---|---|---|
-| `-port N` | Cổng TCP | 9000 |
-| `-sync` | Chế độ sync: chỉ chạy khi Python gọi `step` | tắt (realtime) |
-| `-seed N` | Seed ngẫu nhiên | |
-| `-width W -height H` | Độ phân giải ảnh camera | 1280x720 |
-| `-hour H` | Giờ trong ngày (0–24) | |
-| `-dayspeed S` | Số giờ trôi qua mỗi giây mô phỏng | |
+| `-port N` | TCP port | 9000 |
+| `-sync` | Sync mode: the simulation only advances when Python calls `step` | off (realtime) |
+| `-seed N` | Random seed | |
+| `-width W -height H` | Camera image resolution | 1280x720 |
+| `-hour H` | Time of day (0–24) | |
+| `-dayspeed S` | Simulated hours per simulated second | |
 | `-weather P` | `clear`, `cloudy`, `light_rain`, `rain`, `storm`, `fog` | |
-| `-rain`, `-fog`, `-clouds` | Chỉnh riêng từng thứ (0–1) | |
-| `-screen-width W -screen-height H` | Kích thước cửa sổ (tham số của Unity) | 1280x720 |
-| `-batchmode` | Không mở cửa sổ (trên Linux dùng `--headless`) | |
+| `-rain`, `-fog`, `-clouds` | Fine-tune each one (0–1) | |
+| `-screen-width W -screen-height H` | Window size (Unity option) | 1280x720 |
+| `-batchmode` | No window (on Linux use `--headless`) | |
 
-Chạy nhiều mô phỏng cùng lúc được, miễn mỗi cái một `-port`.
+You can run several simulators at once as long as each one uses its own `-port`.
 
-## 5. Lệnh API
+## 6. API
 
-Mỗi message gồm 4 byte độ dài (uint32 big-endian) và payload JSON `{"cmd": ..., ...}`. Lệnh chính: `ping`, `reset`, `set_mode`, `set_phase`, `set_spawn_rate`, `step`, `get_state`, `get_cameras`, `set_time_of_day`, `set_weather`, `get_frame`, `get_frames`. Mô tả đầy đủ tham số và dữ liệu trả về nằm trong [CLAUDE.md](CLAUDE.md#server-python-api).
+Each message is a 4-byte length (uint32 big-endian) followed by a JSON payload `{"cmd": ..., ...}`. Commands: `ping`, `reset`, `set_mode`, `set_phase`, `set_spawn_rate`, `step`, `get_state`, `get_cameras`, `set_time_of_day`, `set_weather`, `get_frame`, `get_frames`. Full parameters and response fields are documented (in Vietnamese) in [CLAUDE.md](CLAUDE.md#server-python-api).
 
-## 6. Lỗi thường gặp
+## 7. Troubleshooting
 
-- **Python báo `ConnectionRefusedError`:** mô phỏng chưa mở, sai cổng, hoặc tường lửa chặn. Đợi cửa sổ mô phỏng hiện lên rồi chạy lại.
-- **Lần lấy ảnh đầu tiên chậm vài giây:** bình thường, GPU đang biên dịch shader lần đầu.
-- **Ảnh về chậm:** mỗi ảnh JPEG mất khoảng 13 ms CPU. Lấy ít camera hơn (`get_frames(["Cam_N"])`) hoặc giảm `-width/-height`.
-- **Linux: lỗi `No valid fbconfig` hoặc chạy chậm trên laptop 2 GPU:** chạy bằng `./run_sim.sh` để dùng GPU NVIDIA.
+- **Python raises `ConnectionRefusedError`:** the simulator isn't running yet, the port is wrong, or a firewall is blocking it. Wait for the simulator window to appear and try again.
+- **The first frame takes a few seconds:** normal, the GPU is compiling shaders on first use.
+- **Frames arrive slowly:** JPEG encoding costs about 13 ms of CPU per image. Request fewer cameras or lower `-width/-height`.
+- **Linux: `No valid fbconfig` error or poor performance on a hybrid-GPU laptop:** start with `./run_sim.sh` so it uses the NVIDIA GPU.
 
-## 7. Build từ source
+## 8. Building from source
 
-1. Cài Unity **6000.3.27f2** kèm module *Windows Build Support (Mono)* và/hoặc *Linux Build Support (Mono)*.
-2. Mở thư mục repo bằng Unity Hub.
-3. Menu `TrafficSim/Build Intersection` (sinh lại ngã tư nếu cần), rồi `TrafficSim/Build Windows` hoặc `TrafficSim/Build Linux`. Kết quả nằm trong `Builds/`.
+1. Install Unity **6000.3.27f2** with the *Windows Build Support (Mono)* and/or *Linux Build Support (Mono)* modules.
+2. Open the repo folder in Unity Hub.
+3. Run `TrafficSim/Build Intersection` (regenerates the intersection if needed), then `TrafficSim/Build Windows` or `TrafficSim/Build Linux`. Output goes to `Builds/`.
 
-Dòng lệnh (Editor phải đóng):
+From the command line (close the Editor first):
 ```bash
 Unity -batchmode -quit -projectPath . -executeMethod TrafficSim.EditorTools.LinuxBuilder.BuildWindowsCli
 Unity -batchmode -quit -projectPath . -executeMethod TrafficSim.EditorTools.LinuxBuilder.BuildCli
 ```
-Lần build đầu mất khoảng 5–10 phút để biên dịch shader.
+The first build takes 5–10 minutes to compile shaders.
 
-## Giấy phép asset
-Texture, model và HDRI lấy từ [Poly Haven](https://polyhaven.com) (CC0), nằm trong `Assets/ThirdParty/PolyHaven/` và `Assets/Textures/HDRI/Source/`.
+## Asset licenses
+Textures, models and HDRIs come from [Poly Haven](https://polyhaven.com) (CC0) and live in `Assets/ThirdParty/PolyHaven/` and `Assets/Textures/HDRI/Source/`.
