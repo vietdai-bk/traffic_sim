@@ -117,9 +117,58 @@ The simulator only serves frames; detection can run anywhere that can reach it.
 
 You can run several simulators at once as long as each one uses its own `-port`.
 
-## 6. API
+## 6. API reference
 
-Each message is a 4-byte length (uint32 big-endian) followed by a JSON payload `{"cmd": ..., ...}`. Commands: `ping`, `reset`, `set_mode`, `set_phase`, `set_spawn_rate`, `step`, `get_state`, `get_cameras`, `set_time_of_day`, `set_weather`, `get_frame`, `get_frames`. Full parameters and response fields are documented (in Vietnamese) in [CLAUDE.md](CLAUDE.md#server-python-api).
+The server speaks a simple TCP protocol, so any language can use it; the Python client in `python/trafficsim/client.py` wraps every command.
+
+### Protocol
+- Every message is a 4-byte length (uint32, big-endian) followed by the payload.
+- A request is JSON: `{"cmd": "<name>", ...params}`.
+- A response is JSON. Errors come back as `{"ok": false, "error": "..."}`.
+- Frame commands reply with one JSON header message followed by N JPEG messages, in the order listed in the header.
+- Commands from one client are executed and answered in the order they were sent.
+
+### Commands
+
+| `cmd` | Parameters | Returns |
+|---|---|---|
+| `ping` | – | `{"ok": true}` |
+| `reset` | `seed`, `spawn_rate` `{N,S,E,W}` (vehicles/s), `vehicle_weights` `{car, suv, motorbike, bus, truck}` | state |
+| `set_mode` | `mode`: `"auto"` or `"external"` | ok |
+| `set_phase` | `phase`: `"NS_GREEN"` or `"EW_GREEN"` (switches to external mode) | ok |
+| `set_spawn_rate` | `spawn_rate` `{N,S,E,W}` | ok |
+| `step` | `dt` (seconds; sync mode only) | state |
+| `get_state` | – | state |
+| `get_cameras` | – | `cameras`: `[{name, width, height}]` |
+| `set_time_of_day` | `hour` (0–24), `speed` (simulated hours per simulated second) | `time_of_day` |
+| `set_weather` | `preset`, `rain`, `fog`, `clouds`, `wetness` (0–1; `wetness` < 0 or null follows rain) | `weather` |
+| `get_frame` | `camera` (name, or short form like `"N"`), `quality`, `state` (bool) | header + 1 JPEG |
+| `get_frames` | `cameras` (list; empty = all), `quality`, `state` (bool), `boxes` (bool, sync mode only) | header `{"frames": [...]}` + N JPEGs |
+
+Cameras are `Cam_N`, `Cam_S`, `Cam_E`, `Cam_W`. Weather presets: `clear`, `cloudy`, `light_rain`, `rain`, `storm`, `fog`.
+
+### Signal phases
+`NS_GREEN → NS_YELLOW → ALL_RED → EW_GREEN → EW_YELLOW → ALL_RED → ...`
+
+- **auto:** fixed timing (green 20 s, yellow 3 s, all-red 2 s by default).
+- **external:** the phase changes only when you call `set_phase`; yellow and all-red are still inserted automatically.
+
+### State
+| Field | Meaning |
+|---|---|
+| `phase`, `phase_time`, `phase_remaining` | Current phase, seconds in it, seconds left (null in external mode with no pending change) |
+| `mode`, `sync` | `"auto"`/`"external"`, whether the server runs in sync mode |
+| `queue`, `wait`, `avg_wait`, `throughput`, `flow`, `spawn_rate` | Per approach `{N,S,E,W}`: vehicles waiting, wait time of the vehicles currently stopped, average wait, vehicles that cleared the intersection, vehicles/hour, spawn rate |
+| `avg_wait_all`, `throughput_all`, `vehicles`, `sim_time` | Totals and simulation clock |
+| `time_of_day` | `{hour, speed, sun_elevation, daylight, lights_on}` |
+| `weather` | `{rain, fog, clouds, wetness}` |
+
+### Frame header
+Each entry of `frames` has `camera`, `width`, `height`, `format` (`"jpeg"`), `size` (bytes), `sim_time`, `frame_id`. With `state: true` the header also carries `state`. With `boxes: true` (sync mode) each frame gets `boxes`: `[{id, cls, x1, y1, x2, y2, visible, in_frame}]`, pixel coordinates of each vehicle's full body clipped to the image; `visible` is the fraction not hidden by other vehicles (trees and poles are not taken into account).
+
+### Realtime vs sync
+- **Realtime (default):** the simulation runs continuously; read state or frames at any time. A camera that is being read streams in the background (capped FPS) and stops after a short idle period.
+- **Sync (`-sync`):** time is frozen; each `step(dt)` advances exactly `dt` seconds. Frames are rendered for the current simulation time, and the same seed + commands always produce identical images.
 
 ## 7. Troubleshooting
 
