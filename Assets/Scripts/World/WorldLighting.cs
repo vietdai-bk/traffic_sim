@@ -87,6 +87,7 @@ namespace TrafficSim.World
         public List<WetSurface> wetSurfaces = new List<WetSurface>();
 
         [Header("Đèn xe")]
+        [Tooltip("Gắn đèn pha/đèn hậu cho từng xe. Scene mobile tắt để bớt draw call")] public bool vehicleLights = true;
         public Material headlightGlow;
         public Material taillightGlow;
         public Color headlightColor = new Color(1f, 0.95f, 0.85f);
@@ -375,7 +376,7 @@ namespace TrafficSim.World
 
         void AttachRig(Vehicle v)
         {
-            if (!v || rigs.ContainsKey(v) || !cube) return;
+            if (!vehicleLights || !v || rigs.ContainsKey(v) || !cube) return;
             var t = v.type;
             bool bike = t.kind == VehicleKind.Motorbike;
             bool big = t.kind == VehicleKind.Bus || t.kind == VehicleKind.Truck;

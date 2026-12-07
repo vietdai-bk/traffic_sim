@@ -12,6 +12,7 @@ Get the latest build from [Releases](https://github.com/vietdai-bk/traffic_sim/r
 |---|---|
 | Windows 10/11 x64 | `TrafficSim-Windows-x64.zip` |
 | Linux x64 (Ubuntu 22.04) | `TrafficSim-Linux-x64.tar.gz` |
+| Android 7.1+ | `TrafficSim-Android.apk` |
 
 A dedicated GPU or a recent integrated GPU is recommended. Weaker GPUs deliver camera frames more slowly.
 
@@ -40,7 +41,23 @@ tar xzf TrafficSim-Linux-x64.tar.gz
 
 The window shows the intersection and an overlay with the current phase and queue lengths. Closing the window stops the server.
 
-**Keys in the simulator window** (Windows and Linux):
+### Android
+A lightweight version made for low-end phones (tested on an Oppo A5s: Helio P35, PowerVR GE8320, Android 8.1).
+
+1. Copy `TrafficSim-Android.apk` to the phone and open it (allow *Install unknown apps* when asked), or run `adb install -r TrafficSim-Android.apk`.
+2. Connect the phone and the laptop to the same Wi-Fi network and open the app. The address to use is shown in the bottom-left corner, e.g. `192.168.1.20:9000`.
+3. On the laptop:
+   ```bash
+   python examples/view_stream.py --host 192.168.1.20 --camera all
+   python examples/yolo_stream.py --host 192.168.1.20 --model best.pt --show
+   ```
+
+Touch buttons: **Camera** switches the on-screen camera, **Góc** changes its view, **Số liệu** shows the traffic statistics. Keep the app in the foreground: Android pauses it, and the stream, when you leave it. If the Wi-Fi network blocks device-to-device traffic, use a USB cable: `adb forward tcp:9000 tcp:9000`, then connect to `127.0.0.1`.
+
+Same API as the desktop version, with these differences: 640x360 images, at most 15 fps per camera (about 7 fps each when reading all four), up to 40 vehicles, low-poly models, no real-time shadows, street lights or headlights. Command-line options are not available.
+
+### Keys in the simulator window
+Windows and Linux:
 
 | Key | Action |
 |---|---|
@@ -215,6 +232,13 @@ Unity -batchmode -quit -projectPath . -executeMethod TrafficSim.EditorTools.Linu
 Unity -batchmode -quit -projectPath . -executeMethod TrafficSim.EditorTools.LinuxBuilder.BuildCli
 ```
 The first build takes 5–10 minutes to compile shaders.
+
+### Android
+Install the *Android Build Support* module (with SDK, NDK and OpenJDK), then run `TrafficSim/Build Android` or:
+```bash
+Unity -batchmode -projectPath . -buildTarget Android -executeMethod TrafficSim.EditorTools.MobileBuilder.BuildCli
+```
+It generates the lightweight scene from `Intersection.unity` and writes `Builds/Android/TrafficSim.apk`.
 
 ## Asset licenses
 Textures, models and HDRIs come from [Poly Haven](https://polyhaven.com) (CC0) and live in `Assets/ThirdParty/PolyHaven/` and `Assets/Textures/HDRI/Source/`.

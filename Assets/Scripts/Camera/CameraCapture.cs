@@ -48,6 +48,7 @@ namespace TrafficSim.CameraSystem
         public bool streamingAllowed = true;
         [Tooltip("Số frame tối đa mỗi giây khi stream")] [Min(1f)] public float streamMaxFps = 30f;
         [Tooltip("Không có yêu cầu trong chừng này giây thì ngừng render (s)")] public float streamIdleTimeout = 2f;
+        [Tooltip("Mỗi frame màn hình chỉ render tối đa một camera stream, camera chờ lâu nhất được trước (scene mobile)")] public bool staggerStream = false;
         [Tooltip("Số frame đang đọc về/mã hóa cùng lúc tối đa")] [Range(1, 4)] public int maxInFlight = 2;
 
         /// <summary>Nguồn thời gian mô phỏng để gắn vào frame (SimServer đặt).</summary>
@@ -69,6 +70,8 @@ namespace TrafficSim.CameraSystem
         long frameCounter, staleUpTo;
         int inFlight;
         float lastDemand = -1e9f, lastShot = -1e9f;
+        static readonly List<CameraCapture> all = new List<CameraCapture>();
+        static int lastStreamFrame = -1;
         readonly object sync = new object();
         CapturedFrame latest;
         readonly List<(long after, Action<CapturedFrame, string> cb)> waiters = new List<(long, Action<CapturedFrame, string>)>();
@@ -111,6 +114,19 @@ namespace TrafficSim.CameraSystem
             Cam.fieldOfView = Mathf.Clamp(fov, 1f, 179f);
             View = view;
             lock (sync) { staleUpTo = frameCounter; if (latest != null && latest.frameId <= staleUpTo) latest = null; }
+        }
+
+        void OnEnable() => all.Add(this);
+        void OnDisable() => all.Remove(this);
+
+        bool ReadyToShoot => Streaming && Volatile.Read(ref inFlight) < maxInFlight;
+
+        /// <summary>staggerStream: frame này đã có camera render, hoặc có camera khác chờ lâu hơn.</summary>
+        bool MustYield()
+        {
+            if (lastStreamFrame == Time.frameCount) return true;
+            foreach (var o in all) if (o != this && o.ReadyToShoot && o.lastShot < lastShot) return true;
+            return false;
         }
 
         void OnDestroy()
@@ -222,9 +238,10 @@ namespace TrafficSim.CameraSystem
 
         void LateUpdate()
         {
-            if (!Streaming) return;
-            if (Volatile.Read(ref inFlight) >= maxInFlight) return;
+            if (!ReadyToShoot) return;
             if (Time.unscaledTime - lastShot < 1f / streamMaxFps - 1e-4f) return;
+            if (staggerStream && MustYield()) return;
+            lastStreamFrame = Time.frameCount;
             lastShot = Time.unscaledTime;
             Interlocked.Increment(ref inFlight);
             Render();

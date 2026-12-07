@@ -28,3 +28,8 @@ __pycache__/
 /Quadcopter 3D (standalone).html
 /CLAUDE.md
 /Assets/Resources/PerformanceTestRun*
+
+# Sinh lại bằng TrafficSim/Build Android
+/Assets/Mobile/
+/Assets/Mobile.meta
+/Assets/Scenes/IntersectionMobile.unity*
